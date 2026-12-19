@@ -12,13 +12,30 @@ public class BookReturnController(ILibraryRepository repository) : LibraryContro
 {
     [HttpGet]
     [HasPermission("BOOK_RETURN", PermissionAction.View)]
-    public async Task<IActionResult> GetAll() => Ok(await repository.GetIssuesAsync(returns: true));
+    public async Task<IActionResult> GetAll()
+    {
+        try
+        {
+            return Ok(await repository.GetIssuesAsync(returns: true));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpPost("{id:int}")]
     [HasPermission("BOOK_RETURN", PermissionAction.New)]
     public async Task<IActionResult> Return(int id, ReturnIssueRequest request)
     {
-        await repository.ReturnIssueAsync(id, request, ActorId);
-        return NoContent();
+        try
+        {
+            await repository.ReturnIssueAsync(id, request, ActorId);
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 }

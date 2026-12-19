@@ -12,23 +12,46 @@ public class RoleController(ILibraryRepository repository) : LibraryControllerBa
 {
     [HttpGet]
     [HasPermission("ROLE_MANAGEMENT", PermissionAction.View)]
-    public async Task<IActionResult> GetAll() =>
-        Ok(await repository.GetRecordsAsync(LibraryModule.Role));
+    public async Task<IActionResult> GetAll()
+    {
+        try
+        {
+            return Ok(await repository.GetRecordsAsync(LibraryModule.Role));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpPost]
     [HasPermission("ROLE_MANAGEMENT", PermissionAction.New)]
     public async Task<IActionResult> Create(RoleRequest request)
     {
-        var id = await repository.SaveRecordAsync(LibraryModule.Role, null, request, ActorId);
-        return StatusCode(StatusCodes.Status201Created, new { id });
+        try
+        {
+            var id = await repository.SaveRecordAsync(LibraryModule.Role, null, request, ActorId);
+            return StatusCode(StatusCodes.Status201Created, new { id });
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [HttpPut("{id:int}")]
     [HasPermission("ROLE_MANAGEMENT", PermissionAction.Modify)]
     public async Task<IActionResult> Update(int id, RoleRequest request)
     {
-        await repository.SaveRecordAsync(LibraryModule.Role, id, request, ActorId);
-        return NoContent();
+        try
+        {
+            await repository.SaveRecordAsync(LibraryModule.Role, id, request, ActorId);
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
 }

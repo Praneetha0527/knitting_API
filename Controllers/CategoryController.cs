@@ -12,23 +12,46 @@ public class CategoryController(ILibraryRepository repository) : LibraryControll
 {
     [HttpGet]
     [HasPermission("CATEGORY_MASTER", PermissionAction.View)]
-    public async Task<IActionResult> GetAll() =>
-        Ok(await repository.GetRecordsAsync(LibraryModule.Category));
+    public async Task<IActionResult> GetAll()
+    {
+        try
+        {
+            return Ok(await repository.GetRecordsAsync(LibraryModule.Category));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpPost]
     [HasPermission("CATEGORY_MASTER", PermissionAction.New)]
     public async Task<IActionResult> Create(CategoryRequest request)
     {
-        var id = await repository.SaveRecordAsync(LibraryModule.Category, null, request, ActorId);
-        return StatusCode(StatusCodes.Status201Created, new { id });
+        try
+        {
+            var id = await repository.SaveRecordAsync(LibraryModule.Category, null, request, ActorId);
+            return StatusCode(StatusCodes.Status201Created, new { id });
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [HttpPut("{id:int}")]
     [HasPermission("CATEGORY_MASTER", PermissionAction.Modify)]
     public async Task<IActionResult> Update(int id, CategoryRequest request)
     {
-        await repository.SaveRecordAsync(LibraryModule.Category, id, request, ActorId);
-        return NoContent();
+        try
+        {
+            await repository.SaveRecordAsync(LibraryModule.Category, id, request, ActorId);
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
 }

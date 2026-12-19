@@ -12,25 +12,59 @@ public class PermissionManagementController(ILibraryRepository repository) : Lib
 {
     [HttpGet("roles")]
     [HasPermission("PERMISSION_MANAGEMENT", PermissionAction.View)]
-    public async Task<IActionResult> GetRoles() => Ok(await repository.GetRoleOptionsAsync());
+    public async Task<IActionResult> GetRoles()
+    {
+        try
+        {
+            return Ok(await repository.GetRoleOptionsAsync());
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpGet("roles/{roleId:int}")]
     [HasPermission("PERMISSION_MANAGEMENT", PermissionAction.View)]
-    public async Task<IActionResult> GetMatrix(int roleId) => Ok(await repository.GetPermissionsAsync(roleId));
+    public async Task<IActionResult> GetMatrix(int roleId)
+    {
+        try
+        {
+            return Ok(await repository.GetPermissionsAsync(roleId));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpPost("roles/{roleId:int}/menus/{menuId:int}")]
     [HasPermission("PERMISSION_MANAGEMENT", PermissionAction.New)]
     public async Task<IActionResult> Create(int roleId, int menuId, UpdatePermissionRequest request)
     {
-        await repository.SavePermissionAsync(roleId, menuId, request, ActorId, create: true);
-        return StatusCode(StatusCodes.Status201Created);
+        try
+        {
+            await repository.SavePermissionAsync(roleId, menuId, request, ActorId, create: true);
+            return StatusCode(StatusCodes.Status201Created);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [HttpPut("roles/{roleId:int}/menus/{menuId:int}")]
     [HasPermission("PERMISSION_MANAGEMENT", PermissionAction.Modify)]
     public async Task<IActionResult> Update(int roleId, int menuId, UpdatePermissionRequest request)
     {
-        await repository.SavePermissionAsync(roleId, menuId, request, ActorId, create: false);
-        return NoContent();
+        try
+        {
+            await repository.SavePermissionAsync(roleId, menuId, request, ActorId, create: false);
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 }

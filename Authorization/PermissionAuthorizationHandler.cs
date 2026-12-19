@@ -10,48 +10,65 @@ public sealed class PermissionAuthorizationHandler
     private readonly IPermissionService
         _permissionService;
 
+    private readonly ILogger<PermissionAuthorizationHandler>
+        _logger;
+
     public PermissionAuthorizationHandler(
-        IPermissionService permissionService)
+        IPermissionService permissionService,
+        ILogger<PermissionAuthorizationHandler> logger)
     {
         _permissionService = permissionService;
+        _logger = logger;
     }
 
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         PermissionRequirement requirement)
     {
-        if (context.User.Identity?.IsAuthenticated
-            != true)
+        try
         {
-            context.Fail();
-            return;
+            if (context.User.Identity?.IsAuthenticated
+                != true)
+            {
+                context.Fail();
+                return;
+            }
+
+            var userIdClaim = context.User
+                .FindFirst(JwtRegisteredClaimNames.Sub)?
+                .Value;
+
+            if (!int.TryParse(
+                userIdClaim,
+                out var userId) ||
+                userId <= 0)
+            {
+                context.Fail();
+                return;
+            }
+
+            var hasPermission =
+                await _permissionService.HasPermissionAsync(
+                    userId,
+                    requirement.MenuCode,
+                    requirement.Action);
+
+            if (hasPermission)
+            {
+                context.Succeed(requirement);
+            }
+            else
+            {
+                context.Fail();
+            }
         }
-
-        var userIdClaim = context.User
-            .FindFirst(JwtRegisteredClaimNames.Sub)?
-            .Value;
-
-        if (!int.TryParse(
-            userIdClaim,
-            out var userId) ||
-            userId <= 0)
+        catch (Exception ex)
         {
-            context.Fail();
-            return;
-        }
-
-        var hasPermission =
-            await _permissionService.HasPermissionAsync(
-                userId,
+            _logger.LogError(
+                ex,
+                "Unexpected error evaluating permission {MenuCode}:{Action}.",
                 requirement.MenuCode,
                 requirement.Action);
-
-        if (hasPermission)
-        {
-            context.Succeed(requirement);
-        }
-        else
-        {
             context.Fail();
         }
     }

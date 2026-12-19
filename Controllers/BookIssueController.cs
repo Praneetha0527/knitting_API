@@ -12,25 +12,59 @@ public class BookIssueController(ILibraryRepository repository) : LibraryControl
 {
     [HttpGet]
     [HasPermission("BOOK_ISSUE", PermissionAction.View)]
-    public async Task<IActionResult> GetAll() => Ok(await repository.GetIssuesAsync(returns: false));
+    public async Task<IActionResult> GetAll()
+    {
+        try
+        {
+            return Ok(await repository.GetIssuesAsync(returns: false));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpGet("options")]
     [HasPermission("BOOK_ISSUE", PermissionAction.New)]
-    public async Task<IActionResult> GetOptions() => Ok(await repository.GetIssueOptionsAsync());
+    public async Task<IActionResult> GetOptions()
+    {
+        try
+        {
+            return Ok(await repository.GetIssueOptionsAsync());
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpPost]
     [HasPermission("BOOK_ISSUE", PermissionAction.New)]
     public async Task<IActionResult> Create(CreateIssueRequest request)
     {
-        var id = await repository.CreateIssueAsync(request, ActorId);
-        return StatusCode(StatusCodes.Status201Created, new { id });
+        try
+        {
+            var id = await repository.CreateIssueAsync(request, ActorId);
+            return StatusCode(StatusCodes.Status201Created, new { id });
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [HttpPut("{id:int}")]
     [HasPermission("BOOK_ISSUE", PermissionAction.Modify)]
     public async Task<IActionResult> Update(int id, UpdateIssueRequest request)
     {
-        await repository.UpdateIssueAsync(id, request, ActorId);
-        return NoContent();
+        try
+        {
+            await repository.UpdateIssueAsync(id, request, ActorId);
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 }

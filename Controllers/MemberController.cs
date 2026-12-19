@@ -12,23 +12,46 @@ public class MemberController(ILibraryRepository repository) : LibraryController
 {
     [HttpGet]
     [HasPermission("MEMBER_MASTER", PermissionAction.View)]
-    public async Task<IActionResult> GetAll() =>
-        Ok(await repository.GetRecordsAsync(LibraryModule.Member));
+    public async Task<IActionResult> GetAll()
+    {
+        try
+        {
+            return Ok(await repository.GetRecordsAsync(LibraryModule.Member));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 
     [HttpPost]
     [HasPermission("MEMBER_MASTER", PermissionAction.New)]
     public async Task<IActionResult> Create(MemberRequest request)
     {
-        var id = await repository.SaveRecordAsync(LibraryModule.Member, null, request, ActorId);
-        return StatusCode(StatusCodes.Status201Created, new { id });
+        try
+        {
+            var id = await repository.SaveRecordAsync(LibraryModule.Member, null, request, ActorId);
+            return StatusCode(StatusCodes.Status201Created, new { id });
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     [HttpPut("{id:int}")]
     [HasPermission("MEMBER_MASTER", PermissionAction.Modify)]
     public async Task<IActionResult> Update(int id, MemberRequest request)
     {
-        await repository.SaveRecordAsync(LibraryModule.Member, id, request, ActorId);
-        return NoContent();
+        try
+        {
+            await repository.SaveRecordAsync(LibraryModule.Member, id, request, ActorId);
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
 }

@@ -7,7 +7,7 @@ namespace LibraryHub.API.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController : ControllerBase
+public class AuthController : LibraryControllerBase
 {
     private readonly IAuthService _authService;
 
@@ -22,10 +22,17 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<LoginResponse>> Login(
         [FromBody] LoginRequest request)
     {
-        var response = await _authService
-            .LoginAsync(request);
+        try
+        {
+            var response = await _authService
+                .LoginAsync(request);
 
-        return Ok(response);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     // POST: api/auth/change-password
@@ -34,26 +41,33 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ChangePassword(
         [FromBody] ChangePasswordRequest request)
     {
-        var userIdClaim = User
-            .FindFirst(JwtRegisteredClaimNames.Sub)?
-            .Value;
-
-        if (!int.TryParse(userIdClaim, out var userId))
+        try
         {
-            return Unauthorized();
+            var userIdClaim = User
+                .FindFirst(JwtRegisteredClaimNames.Sub)?
+                .Value;
+
+            if (!int.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized();
+            }
+
+            await _authService.ChangePasswordAsync(
+                userId,
+                request);
+
+            return Ok(new
+            {
+                success = true,
+                message =
+                    "Password changed successfully. " +
+                    "Please log in again."
+            });
         }
-
-        await _authService.ChangePasswordAsync(
-            userId,
-            request);
-
-        return Ok(new
+        catch (Exception ex)
         {
-            success = true,
-            message =
-                "Password changed successfully. " +
-                "Please log in again."
-        });
+            return HandleException(ex);
+        }
     }
 
     // GET: api/auth/me
@@ -61,18 +75,25 @@ public class AuthController : ControllerBase
     [Authorize(Policy = "AuthenticatedUser")]
     public async Task<ActionResult<UserInfoDto>> Me()
     {
-        var userIdClaim = User
-            .FindFirst(JwtRegisteredClaimNames.Sub)?
-            .Value;
-
-        if (!int.TryParse(userIdClaim, out var userId))
+        try
         {
-            return Unauthorized();
+            var userIdClaim = User
+                .FindFirst(JwtRegisteredClaimNames.Sub)?
+                .Value;
+
+            if (!int.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized();
+            }
+
+            var user = await _authService
+                .GetCurrentUserAsync(userId);
+
+            return Ok(user);
         }
-
-        var user = await _authService
-            .GetCurrentUserAsync(userId);
-
-        return Ok(user);
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 }

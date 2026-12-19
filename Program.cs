@@ -12,6 +12,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using LibraryHub.API.Authorization;
 
+try
+{
 var builder = WebApplication.CreateBuilder(args);
 
 // ==================================================
@@ -269,3 +271,9 @@ app.MapControllers();
 // ==================================================
 
 app.Run();
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine($"LibraryHub API failed to start or terminated unexpectedly: {ex.Message}");
+    throw;
+}

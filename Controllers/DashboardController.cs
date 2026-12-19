@@ -7,9 +7,19 @@ namespace LibraryHub.API.Controllers;
 
 [ApiController]
 [Route("api/dashboard")]
-public class DashboardController(ILibraryRepository repository) : ControllerBase
+public class DashboardController(ILibraryRepository repository) : LibraryControllerBase
 {
     [HttpGet]
     [HasPermission("DASHBOARD", PermissionAction.View)]
-    public async Task<IActionResult> Get() => Ok(await repository.GetDashboardAsync());
+    public async Task<IActionResult> Get()
+    {
+        try
+        {
+            return Ok(await repository.GetDashboardAsync());
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 }
