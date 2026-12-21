@@ -18,7 +18,7 @@ public class ActivityLogController(
         try
         {
             var access = await permissionService.GetUserPermissionsAsync(ActorId);
-            var codes = access.Permissions.Where(p => p.CanViewAudit).Select(p => p.MenuCode).ToArray();
+            var codes = access.Permissions.Where(p => p.CanView).Select(p => p.MenuCode).ToArray();
             return Ok(await repository.GetAuditAsync(codes, before, null));
         }
         catch (Exception ex)
@@ -37,7 +37,7 @@ public class ActivityLogController(
                 return BadRequest(new { success = false, statusCode = StatusCodes.Status400BadRequest, message = "Menu code is required." });
 
             var code = menuCode.Trim().ToUpperInvariant();
-            if (!await permissionService.HasPermissionAsync(ActorId, code, PermissionAction.ViewAudit))
+            if (!await permissionService.HasPermissionAsync(ActorId, code, PermissionAction.View))
                 return Forbid();
 
             return Ok(await repository.GetAuditAsync([code], before, recordId));
